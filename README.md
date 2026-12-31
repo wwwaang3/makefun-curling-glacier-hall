@@ -1,6 +1,10 @@
 # Glacier Hall Curling
 
-An original offline 3D WebGL Olympic curling game built with Three.js and procedural PBR textures inside a Nordic alpine timber pavilion.
+[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/wwwaang3/makefun-curling-glacier-hall/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/wwwaang3/makefun-curling-glacier-hall/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+
+An original offline 3D WebGL Olympic curling game built with Three.js and procedural PBR textures inside a Nordic alpine timber pavilion for [make.fun · best-curling-game-20261228-2125](https://make.fun/bounty/best-curling-game-20261228-2125).
 
 ## Features
 - **Realistic curling physics (`game/src/physics.js`)**: pebbled-ice drag, velocity-dependent curl ("finish"), sweeping thermal drag reduction & curl straightening, elastic granite-to-granite collisions with spin transfer, hog/back/side-board rules, and Free Guard Zone enforcement.
