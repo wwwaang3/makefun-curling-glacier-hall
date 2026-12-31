@@ -12,6 +12,7 @@ import { MatchState, computeHouseScores } from './matchState.js';
 import { planAiShot } from './aiPlanner.js';
 import { buildIceSheet } from './iceSheet.js';
 import { buildArenaScene } from './arenaScene.js';
+import { createCurlerRig } from './curlerModel.js';
 import { createStoneMesh } from './stoneModel.js';
 import { BroomFXSystem } from './broomFX.js';
 import { CameraRig } from './cameraRig.js';
@@ -42,6 +43,56 @@ const arena = buildArenaScene(scene);
 const broomFX = new BroomFXSystem(scene);
 const audio = new CurlingAudio();
 const match = new MatchState();
+
+// Team-matched delivering curlers (crouched sliding out of hack) & standing skips behind back line.
+const deliveryCurlers = {
+  crimson: createCurlerRig({ team: 'crimson', skinHex: 0xffdbac, hatHex: 0x991b1b, broomHeadHex: 0x38bdf8, hairHex: 0x2c1b12 }),
+  gold: createCurlerRig({ team: 'gold', skinHex: 0xe0ac69, hatHex: 0x1e293b, broomHeadHex: 0xf8fafc, hairHex: 0x3b2618 }),
+};
+const skipCurlers = {
+  crimson: createCurlerRig({ team: 'crimson', skinHex: 0xc68642, hatHex: 0x0f172a, broomHeadHex: 0xfacc15, hairHex: 0x1c1917 }),
+  gold: createCurlerRig({ team: 'gold', skinHex: 0xf1c27d, hatHex: 0x1e3a8a, broomHeadHex: 0x38bdf8, hairHex: 0x451a03 }),
+};
+for (const c of [...Object.values(deliveryCurlers), ...Object.values(skipCurlers)]) {
+  c.root.visible = false;
+  scene.add(c.root);
+}
+
+function updateActiveCurlers(trackedStone) {
+  const activeTeam = trackedStone?.team ?? match.currentTeam;
+  const otherTeam = activeTeam === 'crimson' ? 'gold' : 'crimson';
+
+  // Delivering curler crouched at the hack during aim/AI prep and gliding briefly through release.
+  deliveryCurlers[otherTeam].root.visible = false;
+  const deliver = deliveryCurlers[activeTeam];
+  const showDelivery =
+    match.phase === 'aim' ||
+    match.phase === 'ai_thinking' ||
+    (match.phase === 'sliding' && !staticSweepVisual && trackedStone && trackedStone.z > SHEET.nearHogZ - 0.6);
+  deliver.root.visible = Boolean(showDelivery);
+  if (showDelivery) {
+    const slideZ = match.phase === 'sliding' && trackedStone ? Math.max(SHEET.nearHogZ - 0.6, trackedStone.z) : SHEET.releaseZ;
+    const reach = match.phase === 'sliding' ? Math.min(1, Math.max(0, (SHEET.releaseZ - slideZ) / 1.8)) : 0;
+    deliver.root.position.set(0, 0, slideZ);
+    deliver.setDeliveryPose(aimAngle, reach);
+  }
+
+  // Standing skip stationed safely behind the back line calling the line with a grounded broom.
+  skipCurlers[otherTeam].root.visible = false;
+  const skip = skipCurlers[activeTeam];
+  const showSkip = match.phase !== 'end_over' && match.phase !== 'match_over';
+  skip.root.visible = showSkip;
+  if (showSkip) {
+    let targetX = 0.28;
+    if (match.phase === 'aim' && lastPreview) {
+      targetX = Math.max(-1.45, Math.min(1.45, lastPreview.endX * 0.65 - 0.28));
+    } else if (match.phase === 'sliding' && trackedStone) {
+      targetX = Math.max(-1.35, Math.min(1.35, trackedStone.x * 0.5 + 0.35));
+    }
+    skip.root.position.set(targetX, 0, -13.18);
+    skip.setSkipPose(simTime);
+  }
+}
 
 let stones = [];
 const stoneMeshes = new Map();
@@ -355,6 +406,7 @@ function tick(now) {
 
   createPreviewStoneIfNeeded();
   updateAimPreviewIfNeeded();
+  updateActiveCurlers(trackedStone);
   broomFX.updateSweeper(trackedStone, sweepingNow, simTime, rawDt);
   broomFX.updateParticles(rawDt);
   syncStoneMeshes();

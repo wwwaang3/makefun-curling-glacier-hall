@@ -1,6 +1,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { SHEET, STONE } from './config.js';
-import { createBrushTrailTexture } from './textures.js';
+import { createCurlerRig } from './curlerModel.js';
+import { createBrushTrailTexture, createFrostSpriteTexture } from './textures.js';
 
 const MAX_TRAIL_POINTS = 140;
 
@@ -103,78 +104,30 @@ class BrushRibbon {
   }
 }
 
-function createSingleBroom(headHex, leanSide) {
-  const broom = new THREE.Group();
-
-  // Tilted Olympic sweeping stance so twin brooms lean naturally across the sliding stone's path.
-  const pivot = new THREE.Group();
-  pivot.rotation.z = leanSide * 0.42;
-  pivot.rotation.x = 0.52;
-  broom.add(pivot);
-
-  const shaftMat = new THREE.MeshStandardMaterial({
-    color: 0x1e293b,
-    roughness: 0.25,
-    metalness: 0.78,
-  });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.023, 1.38, 12), shaftMat);
-  shaft.position.set(0, 0.72, 0);
-  shaft.castShadow = true;
-  pivot.add(shaft);
-
-  const grip = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.025, 0.025, 0.30, 12),
-    new THREE.MeshStandardMaterial({ color: headHex, roughness: 0.42 })
-  );
-  grip.position.set(0, 1.24, 0);
-  pivot.add(grip);
-
-  const ferrule = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.028, 0.036, 0.11, 14),
-    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.85 })
-  );
-  ferrule.position.set(0, 0.075, 0);
-  pivot.add(ferrule);
-
-  const head = new THREE.Mesh(
-    new THREE.BoxGeometry(0.36, 0.068, 0.13),
-    new THREE.MeshStandardMaterial({
-      color: headHex,
-      emissive: headHex,
-      emissiveIntensity: 0.38,
-      roughness: 0.28,
-      metalness: 0.22,
-    })
-  );
-  head.position.set(0, 0.042, 0);
-  head.castShadow = true;
-  broom.add(head);
-
-  const foam = new THREE.Mesh(
-    new THREE.BoxGeometry(0.38, 0.026, 0.145),
-    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 })
-  );
-  foam.position.set(0, 0.013, 0);
-  broom.add(foam);
-
-  return broom;
-}
-
 export class BroomFXSystem {
   constructor(scene) {
     this.scene = scene;
     this.trailTex = createBrushTrailTexture();
+    this.frostTex = createFrostSpriteTexture();
     this.activeTrail = new BrushRibbon(scene, this.trailTex);
     this.prevTrail = new BrushRibbon(scene, this.trailTex);
     this.prevTrail.material.opacity = 0.32;
 
-    // Twin articulated curling brooms positioned just ahead of the sliding stone.
+    // Articulated athletic sweeper pairs (team-matched jackets, knit caps, gloves gripping broom shafts).
     this.broomGroup = new THREE.Group();
-    this.broomLeft = createSingleBroom(0x38bdf8, -1);
-    this.broomRight = createSingleBroom(0xf8fafc, 1);
-    this.broomLeft.rotation.y = 0.18;
-    this.broomRight.rotation.y = -0.18;
-    this.broomGroup.add(this.broomLeft, this.broomRight);
+    this.sweeperPairs = {
+      crimson: [
+        createCurlerRig({ team: 'crimson', skinHex: 0xf1c27d, hatHex: 0x0f172a, broomHeadHex: 0x38bdf8, hairHex: 0x3b2618, numberTag: '1' }),
+        createCurlerRig({ team: 'crimson', skinHex: 0xc68642, hatHex: 0x991b1b, broomHeadHex: 0xf8fafc, hairHex: 0x1c1917, numberTag: '2' }),
+      ],
+      gold: [
+        createCurlerRig({ team: 'gold', skinHex: 0xe0ac69, hatHex: 0x1e3a8a, broomHeadHex: 0x38bdf8, hairHex: 0x451a03, numberTag: '1' }),
+        createCurlerRig({ team: 'gold', skinHex: 0xffdbac, hatHex: 0x1e293b, broomHeadHex: 0xf8fafc, hairHex: 0x713f12, numberTag: '2' }),
+      ],
+    };
+    for (const pair of Object.values(this.sweeperPairs)) {
+      this.broomGroup.add(pair[0].root, pair[1].root);
+    }
     this.broomGroup.visible = false;
     scene.add(this.broomGroup);
 
@@ -241,17 +194,19 @@ export class BroomFXSystem {
     this.hitIndicator.visible = false;
     scene.add(this.hitIndicator);
 
-    // Frost dust / ice sparkle particle pool.
-    this.maxParticles = 240;
+    // Soft radial frost dust / ice-shaving sparkle particle pool.
+    this.maxParticles = 280;
     this.particlePos = new Float32Array(this.maxParticles * 3);
     this.particleVel = Array.from({ length: this.maxParticles }, () => ({ x: 0, y: 0, z: 0, life: 0, maxLife: 1 }));
     this.particleGeo = new THREE.BufferGeometry();
     this.particleGeo.setAttribute('position', new THREE.BufferAttribute(this.particlePos, 3));
     this.particleMat = new THREE.PointsMaterial({
-      color: 0xe0f2fe,
-      size: 0.085,
+      color: 0xeaf6ff,
+      map: this.frostTex,
+      size: 0.16,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.90,
+      alphaTest: 0.04,
       depthWrite: false,
     });
     this.particles = new THREE.Points(this.particleGeo, this.particleMat);
@@ -331,7 +286,7 @@ export class BroomFXSystem {
     const rx = -hz;
     const rz = hx;
 
-    const lead = STONE.radius + 0.30;
+    const lead = STONE.radius + 0.34;
     const bx = stone.x + hx * lead;
     const bz = stone.z + hz * lead;
     const heading = Math.atan2(hx, -hz);
@@ -340,16 +295,25 @@ export class BroomFXSystem {
     this.broomGroup.position.set(bx, 0, bz);
     this.broomGroup.rotation.y = -heading;
 
-    const osc = Math.sin(timeSec * 24);
-    this.broomLeft.position.set(-0.18 + osc * 0.14, 0, 0.05);
-    this.broomRight.position.set(0.18 - osc * 0.14, 0, -0.08);
+    const activeTeam = stone.team === 'gold' ? 'gold' : 'crimson';
+    const otherTeam = activeTeam === 'crimson' ? 'gold' : 'crimson';
+    this.sweeperPairs[otherTeam][0].root.visible = false;
+    this.sweeperPairs[otherTeam][1].root.visible = false;
+    const [leftSweeper, rightSweeper] = this.sweeperPairs[activeTeam];
+    leftSweeper.root.visible = true;
+    rightSweeper.root.visible = true;
+
+    const osc = Math.sin(timeSec * 22);
+    const stride = timeSec * 11;
+    leftSweeper.setSweeperPose(-1, osc, stride);
+    rightSweeper.setSweeperPose(1, -osc, stride + Math.PI);
 
     this.heatDisc.position.set(bx, 0.015, bz);
     this.heatDisc.material.opacity = 0.42 + Math.sin(timeSec * 16) * 0.14;
 
     this.activeTrail.append(stone.x, stone.z, 0.27);
-    if (Math.random() < 0.72) {
-      this.spawnFrostBurst(bx + rx * osc * 0.14, bz + rz * osc * 0.14, 3, 0.95, 0.65);
+    if (Math.random() < 0.78) {
+      this.spawnFrostBurst(bx + rx * osc * 0.16, bz + rz * osc * 0.16, 4, 1.05, 0.75);
     }
   }
 

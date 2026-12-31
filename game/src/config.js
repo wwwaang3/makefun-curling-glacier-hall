@@ -106,16 +106,16 @@ export const CAMERAS = {
   delivery: {
     id: 'delivery',
     label: 'DELIVERY',
-    position: [0.0, 2.28, 13.55],
-    target: [0.0, 0.06, 2.0],
-    fov: 45,
+    position: [1.14, 2.22, 13.88],
+    target: [-0.08, 0.22, -2.4],
+    fov: 46,
   },
   sweep: {
     id: 'sweep',
     label: 'SWEEP',
-    position: [2.8, 3.3, 4.0],
-    target: [0.0, 0.1, -6.5],
-    fov: 42,
+    position: [2.75, 2.82, -2.55],
+    target: [-0.12, 0.14, -8.35],
+    fov: 44,
   },
   overhead: {
     id: 'overhead',

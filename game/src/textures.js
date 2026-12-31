@@ -33,21 +33,31 @@ export function createIceSheetTextures() {
   const { canvas: bumpCanvas, ctx: bCtx } = createCanvas(width, height);
   const { canvas: roughCanvas, ctx: rCtx } = createCanvas(width, height);
 
-  // Base glacial ice wash with subtle edge darkening for natural arena depth.
+  // Base glacial ice wash with subtle edge darkening and cool center specular pool.
   const baseGrad = ctx.createLinearGradient(0, 0, width, 0);
-  baseGrad.addColorStop(0, '#c8dceb');
-  baseGrad.addColorStop(0.08, '#e3eff8');
-  baseGrad.addColorStop(0.5, '#f2f8fd');
-  baseGrad.addColorStop(0.92, '#e3eff8');
-  baseGrad.addColorStop(1, '#c8dceb');
+  baseGrad.addColorStop(0, '#c0d8ea');
+  baseGrad.addColorStop(0.08, '#dfeef9');
+  baseGrad.addColorStop(0.5, '#f6fbff');
+  baseGrad.addColorStop(0.92, '#dfeef9');
+  baseGrad.addColorStop(1, '#c0d8ea');
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle longitudinal ice-maker flood streaks and cool sheen.
-  for (let i = 0; i < 60; i++) {
+  // Subtle longitudinal overhead LED light sheen reflections down the running lanes.
+  for (const laneX of [width * 0.24, width * 0.5, width * 0.76]) {
+    const sheen = ctx.createLinearGradient(laneX - 95, 0, laneX + 95, 0);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0.22)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(laneX - 95, 0, 190, height);
+  }
+
+  // Subtle longitudinal ice-maker flood streaks and cool crystalline sheen.
+  for (let i = 0; i < 64; i++) {
     const x = hash2(i, 1.3) * width;
-    const w = 8 + hash2(i, 2.7) * 32;
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(176,208,232,0.10)';
+    const w = 6 + hash2(i, 2.7) * 28;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(170,205,232,0.09)';
     ctx.fillRect(x, 0, w, height);
   }
 
@@ -130,10 +140,15 @@ export function createIceSheetTextures() {
     ctx.fill();
 
     // Subtle distance rings etched on outer ice for broadcast readability.
-    ctx.fillStyle = 'rgba(15, 45, 80, 0.32)';
-    ctx.font = '700 20px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(15, 45, 80, 0.34)';
+    ctx.font = '800 18px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('12 FT', cx, cy + ry(SHEET.houseOuterR) + 28);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.fillText('8 FT', cx, cy + ry(SHEET.houseEightR) + 22);
+    ctx.fillStyle = 'rgba(15, 45, 80, 0.36)';
+    ctx.fillText('4 FT', cx, cy + ry(SHEET.houseFourR) + 20);
   };
 
   drawHouseAt(SHEET.teeZ);
@@ -397,6 +412,29 @@ export function createAlpineBackdropTexture() {
   return tex;
 }
 
+export function createFrostSpriteTexture() {
+  const { canvas, ctx } = createCanvas(64, 64);
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, 'rgba(255,255,255,1.0)');
+  g.addColorStop(0.32, 'rgba(224,242,254,0.85)');
+  g.addColorStop(0.68, 'rgba(125,211,252,0.32)');
+  g.addColorStop(1, 'rgba(125,211,252,0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+
+export function createLightGlowTexture() {
+  const { canvas, ctx } = createCanvas(128, 256);
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(224,242,254,0.42)');
+  g.addColorStop(0.35, 'rgba(186,230,253,0.14)');
+  g.addColorStop(1, 'rgba(186,230,253,0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 256);
+  return new THREE.CanvasTexture(canvas);
+}
+
 export function createBrushTrailTexture() {
   const w = 256;
   const h = 256;
@@ -501,17 +539,20 @@ export function createJumbotronCanvas() {
 
 export function createBannerTexture(text, subText, accentHex) {
   const { canvas, ctx } = createCanvas(512, 128);
-  ctx.fillStyle = '#0c2038';
+  ctx.fillStyle = '#091b30';
   ctx.fillRect(0, 0, 512, 128);
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+  ctx.fillRect(16, 0, 480, 6);
+  ctx.fillRect(16, 122, 480, 6);
   ctx.fillStyle = accentHex;
   ctx.fillRect(0, 0, 16, 128);
   ctx.fillRect(496, 0, 16, 128);
   ctx.fillStyle = '#f8fafc';
   ctx.font = '800 42px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(text, 256, 62);
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = '700 22px system-ui, sans-serif';
+  ctx.fillText(text, 256, 63);
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = '700 20px system-ui, sans-serif';
   ctx.fillText(subText, 256, 98);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -65,7 +65,7 @@ export function applyShotPreset(presetName, ctx) {
     setAimState({ aimAngle: -0.025, weight: 0.37, turn: 1 });
     setSlidingState({ stoneId: live.stone.id, sweeping: true });
     setLockedCamera(true);
-    cameraRig.setExactPose([0.0, 11.4, -2.15], [0.0, 0.0, -7.95], 45, 'overhead');
+    cameraRig.setExactPose([0.0, 11.8, -1.55], [0.0, 0.0, -8.05], 45, 'overhead');
     return true;
   }
 
@@ -90,7 +90,7 @@ export function applyShotPreset(presetName, ctx) {
     setAimState({ aimAngle: -0.064, weight: 0.365, turn: 1 });
     setSlidingState({ stoneId: null, sweeping: false });
     setLockedCamera(true);
-    cameraRig.setExactPose([0.0, 2.28, 13.55], [0.0, 0.06, 2.0], 45, 'delivery');
+    cameraRig.setExactPose([1.14, 2.22, 13.88], [-0.08, 0.22, -2.4], 46, 'delivery');
     return true;
   }
 
@@ -121,7 +121,7 @@ export function applyShotPreset(presetName, ctx) {
     setAimState({ aimAngle: 0.068, weight: 0.38, turn: 1 });
     setSlidingState({ stoneId: live.stone.id, sweeping: true });
     setLockedCamera(true);
-    cameraRig.setExactPose([2.55, 2.35, -3.0], [-0.08, 0.14, -8.5], 42, 'sweep');
+    cameraRig.setExactPose([2.85, 3.05, -2.55], [-0.15, 0.16, -8.55], 44, 'sweep');
     return true;
   }
 

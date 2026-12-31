@@ -17,16 +17,18 @@
         <div class="status-cluster">
           <div class="status-row">
             <span id="end-badge" class="pill pill-end">END 1 / 4</span>
-            <span id="fgz-badge" class="pill pill-fgz hidden">FGZ ACTIVE</span>
+            <span id="fgz-badge" class="pill pill-fgz hidden">FGZ</span>
+            <div id="turn-badge" class="pill pill-turn"></div>
             <button id="mute-btn" type="button" class="pill pill-btn">SOUND ON</button>
           </div>
-          <div id="turn-badge" class="pill pill-turn"></div>
-          <div id="telemetry-pill" class="pill pill-telemetry"></div>
-          <div id="camera-row" class="camera-row">
-            <button type="button" data-cam="delivery" class="cam-btn active">1 DELIVERY</button>
-            <button type="button" data-cam="sweep" class="cam-btn">2 SWEEP</button>
-            <button type="button" data-cam="overhead" class="cam-btn">3 OVERHEAD</button>
-            <button type="button" data-cam="score" class="cam-btn">4 HOUSE</button>
+          <div class="status-row status-row-sub">
+            <div id="telemetry-pill" class="pill pill-telemetry"></div>
+            <div id="camera-row" class="camera-row">
+              <button type="button" data-cam="delivery" class="cam-btn active">1 DEL</button>
+              <button type="button" data-cam="sweep" class="cam-btn">2 SWEEP</button>
+              <button type="button" data-cam="overhead" class="cam-btn">3 TOP</button>
+              <button type="button" data-cam="score" class="cam-btn">4 HOUSE</button>
+            </div>
           </div>
         </div>
       </div>

@@ -194,23 +194,29 @@ body,
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 5px;
 }
 
 .status-row {
   display: flex;
-  gap: 6px;
+  gap: 5px;
   align-items: center;
+  flex-wrap: nowrap;
+}
+
+.status-row-sub {
+  gap: 6px;
 }
 
 .pill {
   background: rgba(7, 20, 36, 0.88);
   border: 1px solid rgba(125, 211, 252, 0.36);
-  border-radius: 8px;
-  padding: 5px 11px;
-  font-size: 12px;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
   backdrop-filter: blur(8px);
 }
 
@@ -218,7 +224,7 @@ body,
   background: rgba(12, 74, 110, 0.9);
   border-color: rgba(56, 189, 248, 0.65);
   color: #f0f9ff;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .pill-fgz {
@@ -230,18 +236,18 @@ body,
 .pill-turn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: #e2e8f0;
 }
 
 .turn-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
 .pill-telemetry {
-  font-size: 11px;
+  font-size: 10px;
   color: #bae6fd;
   border-color: rgba(56, 189, 248, 0.35);
 }
@@ -269,17 +275,18 @@ body,
 
 .camera-row {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .cam-btn {
-  background: rgba(7, 20, 36, 0.82);
+  background: rgba(7, 20, 36, 0.84);
   border: 1px solid rgba(148, 163, 184, 0.32);
   border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 10px;
+  padding: 4px 7px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .cam-btn.active {

@@ -7,21 +7,37 @@ export function buildIceSheet(scene) {
   const textures = createIceSheetTextures();
   const sheetLength = SHEET.nearBoardZ - SHEET.farBoardZ;
 
-  // Main pebbled ice slab with realistic subtle glossy sheen.
+  // Main pebbled ice slab with crisp glacial sheen & subtle clearcoat polish.
   const iceGeo = new THREE.PlaneGeometry(SHEET.width, sheetLength, 1, 1);
-  const iceMat = new THREE.MeshStandardMaterial({
+  const iceMat = new THREE.MeshPhysicalMaterial({
     map: textures.albedo,
     bumpMap: textures.bump,
-    bumpScale: 0.008,
+    bumpScale: 0.009,
     roughnessMap: textures.roughness,
-    roughness: 0.24,
-    metalness: 0.06,
+    roughness: 0.21,
+    metalness: 0.05,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.16,
   });
   const iceMesh = new THREE.Mesh(iceGeo, iceMat);
   iceMesh.rotation.x = -Math.PI / 2;
   iceMesh.position.y = 0;
   iceMesh.receiveShadow = true;
   group.add(iceMesh);
+
+  // Subtle translucent specular reflection strips echoing overhead LED truss banks.
+  const reflMat = new THREE.MeshBasicMaterial({
+    color: 0xe0f2fe,
+    transparent: true,
+    opacity: 0.055,
+    depthWrite: false,
+  });
+  for (const side of [-1, 1]) {
+    const refl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, sheetLength - 2.0), reflMat);
+    refl.rotation.x = -Math.PI / 2;
+    refl.position.set(side * 1.92, 0.004, 0);
+    group.add(refl);
+  }
 
   // Subtle recessed dark-slate floor apron surrounding the playing sheet.
   const apronMat = new THREE.MeshStandardMaterial({
