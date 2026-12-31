@@ -1,0 +1,6 @@
+[
+  { "name": "01-glacier-hall-overhead.jpg", "query": "?shot=overhead" },
+  { "name": "02-delivery-aim-cam.jpg", "query": "?shot=delivery" },
+  { "name": "03-active-sweep-action.jpg", "query": "?shot=sweep" },
+  { "name": "04-house-scoring-end.jpg", "query": "?shot=score" }
+]

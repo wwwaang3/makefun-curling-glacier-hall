@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glacier Hall Curling</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div id="scoreboard" class="scoreboard"></div>
+
+        <div class="status-cluster">
+          <div class="status-row">
+            <span id="end-badge" class="pill pill-end">END 1 / 4</span>
+            <span id="fgz-badge" class="pill pill-fgz hidden">FGZ ACTIVE</span>
+            <button id="mute-btn" type="button" class="pill pill-btn">SOUND ON</button>
+          </div>
+          <div id="turn-badge" class="pill pill-turn"></div>
+          <div id="telemetry-pill" class="pill pill-telemetry"></div>
+          <div id="camera-row" class="camera-row">
+            <button type="button" data-cam="delivery" class="cam-btn active">1 DELIVERY</button>
+            <button type="button" data-cam="sweep" class="cam-btn">2 SWEEP</button>
+            <button type="button" data-cam="overhead" class="cam-btn">3 OVERHEAD</button>
+            <button type="button" data-cam="score" class="cam-btn">4 HOUSE</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="end-banner" class="end-banner hidden">
+        <div id="end-banner-title" class="banner-title"></div>
+        <div id="end-banner-sub" class="banner-sub"></div>
+        <div id="end-banner-list" class="banner-list"></div>
+        <button id="end-banner-btn" type="button" class="banner-btn">NEXT END</button>
+      </div>
+
+      <div id="control-dock" class="control-dock">
+        <div class="dock-section dock-presets" id="weight-presets"></div>
+
+        <div class="dock-section dock-slider">
+          <label for="weight-range">WEIGHT <strong id="weight-value">4.96 m/s</strong></label>
+          <input id="weight-range" type="range" min="0" max="1" step="0.005" value="0.365" />
+        </div>
+
+        <div class="dock-section dock-aim">
+          <span class="dock-meta">AIM <strong id="aim-value">-3.0°</strong></span>
+          <div class="spin-toggle">
+            <button id="spin-out" type="button" class="spin-btn">↺ OUT</button>
+            <button id="spin-in" type="button" class="spin-btn active">↻ IN</button>
+          </div>
+        </div>
+
+        <div class="dock-section dock-actions">
+          <button id="deliver-btn" type="button" class="action-btn action-deliver">DELIVER [R]</button>
+          <button id="sweep-btn" type="button" class="action-btn action-sweep hidden">HOLD TO SWEEP [SPACE]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
