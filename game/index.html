@@ -9,16 +9,15 @@
 <body>
   <div id="app">
     <canvas id="scene"></canvas>
-
     <div id="hud">
       <div class="hud-top">
         <div id="scoreboard" class="scoreboard"></div>
-
         <div class="status-cluster">
           <div class="status-row">
             <span id="end-badge" class="pill pill-end">END 1 / 4</span>
-            <span id="fgz-badge" class="pill pill-fgz hidden">FGZ</span>
+            <span id="fgz-badge" class="pill pill-fgz hidden">5-FGZ</span>
             <div id="turn-badge" class="pill pill-turn"></div>
+            <button id="modes-btn" type="button" class="pill pill-btn">MODES</button>
             <button id="mute-btn" type="button" class="pill pill-btn">SOUND ON</button>
           </div>
           <div class="status-row status-row-sub">
@@ -30,8 +29,17 @@
               <button type="button" data-cam="score" class="cam-btn">4 HOUSE</button>
             </div>
           </div>
+          <div id="modes-drawer" class="modes-drawer hidden">
+            <div class="drawer-sec"><span class="drawer-lbl">MATCH</span><div id="end-len-row" class="drawer-row"><button type="button" class="mini-btn" data-ends="4">4 ENDS</button><button type="button" class="mini-btn" data-ends="8">8 ENDS</button></div></div>
+            <div class="drawer-sec"><span class="drawer-lbl">OPPONENT</span><div id="opp-mode-row" class="drawer-row"><button type="button" class="mini-btn" data-opp="ai">VS AI</button><button type="button" class="mini-btn" data-opp="2p">2P HOTSEAT</button></div></div>
+            <div class="drawer-sec"><span class="drawer-lbl">AI SKIP</span><div id="ai-profile-row" class="drawer-grid"></div></div>
+            <div class="drawer-sec"><span class="drawer-lbl">SET-SHOT DRILLS</span><div id="drill-row" class="drawer-grid"></div></div>
+            <button id="repebble-btn" type="button" class="drawer-reset">RE-PEBBLE NEW MATCH</button>
+          </div>
         </div>
       </div>
+
+      <div id="toast-banner" class="toast-banner hidden"></div>
 
       <div id="end-banner" class="end-banner hidden">
         <div id="end-banner-title" class="banner-title"></div>
@@ -42,12 +50,10 @@
 
       <div id="control-dock" class="control-dock">
         <div class="dock-section dock-presets" id="weight-presets"></div>
-
         <div class="dock-section dock-slider">
           <label for="weight-range">WEIGHT <strong id="weight-value">4.96 m/s</strong></label>
           <input id="weight-range" type="range" min="0" max="1" step="0.005" value="0.365" />
         </div>
-
         <div class="dock-section dock-aim">
           <span class="dock-meta">AIM <strong id="aim-value">-3.0°</strong></span>
           <div class="spin-toggle">
@@ -55,7 +61,6 @@
             <button id="spin-in" type="button" class="spin-btn active">↻ IN</button>
           </div>
         </div>
-
         <div class="dock-section dock-actions">
           <button id="deliver-btn" type="button" class="action-btn action-deliver">DELIVER [R]</button>
           <button id="sweep-btn" type="button" class="action-btn action-sweep hidden">HOLD TO SWEEP [SPACE]</button>

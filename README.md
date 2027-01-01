@@ -4,23 +4,23 @@
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/wwwaang3/makefun-curling-glacier-hall/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![reward](https://make.fun/badge/best-curling-game-20261228-2125/wwwaang3/makefun-curling-glacier-hall/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 
-An original offline 3D WebGL Olympic curling game (v2) built with Three.js and procedural PBR textures inside a Nordic alpine timber pavilion for [make.fun · best-curling-game-20261228-2125](https://make.fun/bounty/best-curling-game-20261228-2125).
+An original offline 3D WebGL Olympic curling game (v3) built with Three.js and procedural PBR textures inside a Nordic alpine timber pavilion for [make.fun · best-curling-game-20261228-2125](https://make.fun/bounty/best-curling-game-20261228-2125).
 
-## Features
-- **Realistic curling physics (`game/src/physics.js`)**: pebbled-ice drag, velocity-dependent curl ("finish"), sweeping thermal drag reduction & curl straightening, elastic granite-to-granite collisions with spin transfer, hog/back/side-board rules, and Free Guard Zone enforcement.
-- **Articulated 3D curlers with 2-bone IK (`game/src/curlerModel.js`, `game/src/broomFX.js`)**: team-matched athletic crouched sweepers with knit pom-pom toques and gloved hands locked onto grounded broom shafts, a delivering curler sliding out of the hack behind the stone with stabilizer broom, and a standing skip behind the back line calling line — zero floating brooms.
-- **Upgraded Nordic arena & spectator crowd (`game/src/arenaScene.js`, `game/src/iceSheet.js`, `game/src/stoneModel.js`, `game/src/textures.js`)**: sculpted tiered stadium seating with seat shells, aisles, brushed-steel handrails, rounded knit-cap & scarf spectators, honey-spruce glulam portal columns with steel gussets and rafters, overhead truss LED banks with soft glow cones, repeating side fascia boards, live jumbotron, and clearcoat pebbled ice with `4 FT` / `8 FT` / `12 FT` rings.
-- **Tactical multi-end match & AI (`game/src/matchState.js`, `game/src/aiPlanner.js`)**: 4-end match (+ extra end on tie) with authentic Olympic hammer rotation, linescore tracking, and an AI shot planner evaluating draws, guards, hit-and-rolls, and takeouts using the exact simulation predictor.
-- **Compact HUD, frost FX & audio (`game/src/hud.js`, `game/src/cameraRig.js`, `game/src/audio.js`)**: crisp two-row broadcast status bar with zero banner overlap, curved brush trail ribbon, soft radial frost-spray particles, solid aim preview curve, house scoring caliper rings, synthesized Web Audio granite clacks/pebble rumble/broom hiss, and 4 broadcast camera views.
+## v3 Features
+- **Living Ice-Wear Groove Memory (`game/src/iceWear.js`, `game/src/physics.js`)**: deterministic 2D pebble-polish field across throws within each end (carved by sliding stones, amplified by sweeping, and re-pebbled cleanly on a new end). Stones gliding in worn lanes experience lower drag and tighter curl, rendered as delicate pearlescent curved tracks on the sheet while the delivery aim ribbon dynamically bends and shifts cyan across worn ice.
+- **Directional Dual-Sweeper Steering (`game/src/broomFX.js`, `game/src/curlerModel.js`, `game/src/input.js`)**: hold `Space` to sweep both sides, or press `A`/`D` (`←`/`→`) while sweeping to bias `LEFT STEER` / `RIGHT STEER` — asymmetrically deepening the biased sweeper's crouch, shifting the frost spray & golden thermal heat disc, skewing the brush ribbon, and subtly carving the stone's line.
+- **5-Rock Free Guard Zone & Competitive Modes (`game/src/matchState.js`, `game/src/aiPlanner.js`, `game/src/drills.js`, `game/src/hud.js`)**: authentic WCF 5-rock FGZ enforcement with pulsing hexagonal gold shield rings on protected guards and automatic respawn warning on early peels. A compact collapsible `MODES` drawer offers **4 / 8-End matches**, **2P Local Hotseat**, **4 AI Skip Personalities** (*Tactician*, *Takeout Aggressor*, *Guard Builder*, *Precision Draw*), and **6 Set-Shot Drills** (*Button Freeze*, *Double Takeout*, *Around Guard*, *Angle Raise*, *In-Off Tap*, *Last-Rock Hammer*).
+- **Articulated 3D Curlers & Nordic Arena (`game/src/arenaScene.js`, `game/src/iceSheet.js`, `game/src/stoneModel.js`, `game/src/textures.js`)**: 2-bone IK sweepers, delivering curler sliding out of the hack, standing skip behind the back line beneath unobstructed raised banners and live jumbotron, tiered stadium seating with aisles & knit-cap crowd, clearcoat pebbled ice, scoring caliper rings, and synthesized Web Audio granite clacks/pebble rumble/broom hiss/FGZ alert.
 
 ## Controls
 - **Aim**: `A` / `D` or `←` / `→`, or click-drag on the ice
-- **Weight**: `W` / `S`, `↑` / `↓`, mouse wheel, slider, or preset buttons (`GUARD` / `DRAW` / `BACK 8` / `TAKEOUT` / `PEEL`)
+- **Weight**: `W` / `S`, `↑` / `↓`, mouse wheel, slider, or presets (`GUARD` / `DRAW` / `BACK 8` / `TAKEOUT` / `PEEL`)
 - **Spin (Curl)**: `Q` (Out-turn ↺) / `E` (In-turn ↻)
 - **Deliver**: `R`, `Enter`, or `DELIVER` button
-- **Sweep**: Hold `Space`, hold left mouse button, or press `HOLD TO SWEEP` while the stone slides
+- **Sweep & Steer**: Hold `Space`, left mouse, or sweep button while sliding; add `A`/`D` (`←`/`→`) for `LEFT STEER` / `RIGHT STEER`
 - **Cameras**: `1` Delivery · `2` Sweep · `3` Overhead · `4` House
-- **Mute**: `M` · **Next End / Rematch**: `N`
+- **Modes Drawer**: `MODES` (4/8 Ends · VS AI / 2P Hotseat · 4 AI Skips · 6 Drills · Re-Pebble)
+- **Mute**: `M` · **Next End / Retry**: `N`
 
 ## Run Locally
 ```bash

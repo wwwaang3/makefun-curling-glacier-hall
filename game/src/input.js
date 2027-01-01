@@ -26,12 +26,16 @@ export class InputController {
     return this.pointerSweeping || this.keys.has('Space');
   }
 
+  getSteerInput() {
+    const l = this.keys.has('ArrowLeft') || this.keys.has('KeyA');
+    const r = this.keys.has('ArrowRight') || this.keys.has('KeyD');
+    return l === r ? 0 : l ? -1 : 1;
+  }
+
   handleKeyDown(ev) {
     this.handlers.onUserInteract?.();
     const code = ev.code;
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) {
-      ev.preventDefault();
-    }
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(code)) ev.preventDefault();
     if (this.keys.has(code)) return;
     this.keys.add(code);
 
@@ -46,19 +50,13 @@ export class InputController {
     else if (code === 'KeyN') this.handlers.onNextOrReset?.();
   }
 
-  handleKeyUp(ev) {
-    this.keys.delete(ev.code);
-  }
+  handleKeyUp(ev) { this.keys.delete(ev.code); }
 
   handlePointerDown(ev) {
     this.handlers.onUserInteract?.();
     if (ev.button !== 0) return;
-    if (this.handlers.isSliding?.()) {
-      this.pointerSweeping = true;
-    } else {
-      this.draggingAim = true;
-      this.lastX = ev.clientX;
-    }
+    if (this.handlers.isSliding?.()) this.pointerSweeping = true;
+    else { this.draggingAim = true; this.lastX = ev.clientX; }
   }
 
   handlePointerMove(ev) {
@@ -81,18 +79,11 @@ export class InputController {
   }
 
   pollContinuous(dt) {
-    if (this.keys.has('ArrowLeft') || this.keys.has('KeyA')) {
-      this.handlers.onAdjustAim?.(-dt * 0.22);
-    }
-    if (this.keys.has('ArrowRight') || this.keys.has('KeyD')) {
-      this.handlers.onAdjustAim?.(dt * 0.22);
-    }
-    if (this.keys.has('ArrowUp') || this.keys.has('KeyW')) {
-      this.handlers.onAdjustWeight?.(dt * 0.34);
-    }
-    if (this.keys.has('ArrowDown') || this.keys.has('KeyS')) {
-      this.handlers.onAdjustWeight?.(-dt * 0.34);
-    }
+    if (this.handlers.isSliding?.()) return;
+    if (this.keys.has('ArrowLeft') || this.keys.has('KeyA')) this.handlers.onAdjustAim?.(-dt * 0.22);
+    if (this.keys.has('ArrowRight') || this.keys.has('KeyD')) this.handlers.onAdjustAim?.(dt * 0.22);
+    if (this.keys.has('ArrowUp') || this.keys.has('KeyW')) this.handlers.onAdjustWeight?.(dt * 0.34);
+    if (this.keys.has('ArrowDown') || this.keys.has('KeyS')) this.handlers.onAdjustWeight?.(-dt * 0.34);
   }
 
   dispose() {
