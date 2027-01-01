@@ -126,7 +126,7 @@ export function stepCurlingPhysics(stones, dt, sweepState, callbacks = {}, iceWe
     s.angle += s.omega * dt;
 
     if (recordWear && iceWear && s.z < SHEET.releaseZ && s.z > SHEET.backZ - 0.5) {
-      const wearRate = (0.012 + s.sweepHeat * 0.028) * dt * Math.min(1.5, speed * 0.25);
+      const wearRate = (0.25 + s.sweepHeat * 0.55) * dt * Math.min(1.5, speed * 0.25);
       iceWear.deposit(s.x, s.z, wearRate, s.turn, s.steerBias, s.id === activeSweepId);
     }
 
@@ -180,10 +180,10 @@ export function cloneStonesForSim(stones) {
   return stones.map((s) => ({ ...s, vx: 0, vz: 0, omega: 0, sweepHeat: 0, steerBias: 0 }));
 }
 
-export function predictTrajectory(existingStones, aimAngle, speed, turn, sweepLevel = 0, sampleEvery = 4, iceWear = null, steer = 0) {
+export function predictTrajectory(existingStones, aimAngle, speed, turn, sweepLevel = 0, sampleEvery = 4, iceWear = null, steer = 0, team = 'crimson', stopOnHit = true) {
   const ghostId = '__preview__';
   const simStones = cloneStonesForSim(existingStones.filter((s) => s.active));
-  const ghost = createStoneState(ghostId, 'crimson', 0, SHEET.releaseZ, Math.sin(aimAngle) * speed, -Math.cos(aimAngle) * speed, turn);
+  const ghost = createStoneState(ghostId, team, 0, SHEET.releaseZ, Math.sin(aimAngle) * speed, -Math.cos(aimAngle) * speed, turn);
   ghost.isDelivered = true;
   simStones.push(ghost);
 
@@ -213,7 +213,7 @@ export function predictTrajectory(existingStones, aimAngle, speed, turn, sweepLe
       if (w > maxWear) maxWear = w;
       points.push({ x: ghost.x, z: ghost.z, wear: w });
     }
-    if (hitStoneId && step > 10) break;
+    if (stopOnHit && hitStoneId && step > 10) break;
     if (!moving || !ghost.active) break;
   }
 

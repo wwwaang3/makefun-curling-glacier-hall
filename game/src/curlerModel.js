@@ -9,11 +9,12 @@ const _tmpPole = new THREE.Vector3();
 const _tmpMid = new THREE.Vector3();
 const _tmpQuat = new THREE.Quaternion();
 
-function solveTwoBoneIK(root, target, l1, l2, poleDir, outJoint) {
+function solveTwoBoneIK(root, target, l1, l2, poleDir, outJoint, outEnd) {
   _tmpDir.subVectors(target, root);
   const rawDist = _tmpDir.length();
   const d = Math.max(Math.abs(l1 - l2) + 0.02, Math.min(l1 + l2 - 0.015, rawDist || 0.001));
   _tmpDir.multiplyScalar(1 / (rawDist || 1));
+  if (outEnd) outEnd.copy(root).addScaledVector(_tmpDir, d);
   _tmpPole.copy(poleDir).addScaledVector(_tmpDir, -poleDir.dot(_tmpDir));
   if (_tmpPole.lengthSq() < 1e-6) _tmpPole.set(0, 0, -1);
   _tmpPole.normalize();
@@ -178,16 +179,17 @@ export function createCurlerRig({ team = 'crimson', skinHex = 0xf1c27d, hatHex =
     lHip.set(-0.10, -0.02, 0).applyEuler(torso.rotation).add(hipPos);
     rHip.set(0.10, -0.02, 0).applyEuler(torso.rotation).add(hipPos);
   }
+  const _endPos = new THREE.Vector3();
   function applyArmIK(limb, sh, tgt, pole) {
-    const el = solveTwoBoneIK(sh, tgt, 0.31, 0.29, pole, jointBuf);
-    limb.j1.position.copy(sh); limb.j2.position.copy(el); limb.end.position.copy(tgt);
-    orientSegment(limb.upper, sh, el, 0.050, 0.062); orientSegment(limb.lower, el, tgt, 0.042, 0.050);
+    const el = solveTwoBoneIK(sh, tgt, 0.31, 0.29, pole, jointBuf, _endPos);
+    limb.j1.position.copy(sh); limb.j2.position.copy(el); limb.end.position.copy(_endPos);
+    orientSegment(limb.upper, sh, el, 0.050, 0.062); orientSegment(limb.lower, el, _endPos, 0.042, 0.050);
   }
   function applyLegIK(limb, boot, hip, ankle, pole, yaw = 0, pitch = 0) {
-    const kn = solveTwoBoneIK(hip, ankle, 0.40, 0.39, pole, jointBuf);
-    limb.j1.position.copy(hip); limb.j2.position.copy(kn); limb.end.position.copy(ankle);
-    orientSegment(limb.upper, hip, kn, 0.062, 0.078); orientSegment(limb.lower, kn, ankle, 0.048, 0.062);
-    boot.position.set(ankle.x, Math.max(0, ankle.y - 0.045), ankle.z);
+    const kn = solveTwoBoneIK(hip, ankle, 0.40, 0.39, pole, jointBuf, _endPos);
+    limb.j1.position.copy(hip); limb.j2.position.copy(kn); limb.end.position.copy(_endPos);
+    orientSegment(limb.upper, hip, kn, 0.062, 0.078); orientSegment(limb.lower, kn, _endPos, 0.048, 0.062);
+    boot.position.set(_endPos.x, Math.max(0, _endPos.y - 0.045), _endPos.z);
     boot.rotation.order = 'YXZ'; boot.rotation.set(pitch, yaw, 0);
   }
 
@@ -227,16 +229,16 @@ export function createCurlerRig({ team = 'crimson', skinHex = 0xf1c27d, hatHex =
   function setDeliveryPose(aimAngle = 0, reach = 0) {
     broom.root.visible = true;
     const bodyYaw = -aimAngle * 0.65;
-    applyBody(_hipPos.set(-0.14, 0.50, 0.78 - reach * 0.14), -0.76, bodyYaw, 0.05, 0.66, aimAngle * 0.4);
-    applyLegIK(leftLeg, leftBoot, lHip, _targetA.set(-0.24, 0.045, 0.52), _poleA.set(-0.15, 0.35, -0.95), bodyYaw, 0);
-    applyLegIK(rightLeg, rightBoot, rHip, _targetB.set(0.06, 0.055, 1.50), _poleB.set(0.08, -0.85, -0.35), bodyYaw, -0.34);
+    applyBody(_hipPos.set(-0.12, 0.46, 0.66 - reach * 0.12), -0.82, bodyYaw, 0.05, 0.68, aimAngle * 0.4);
+    applyLegIK(leftLeg, leftBoot, lHip, _targetA.set(-0.24, 0.045, 0.42), _poleA.set(-0.15, 0.35, -0.95), bodyYaw, 0);
+    applyLegIK(rightLeg, rightBoot, rHip, _targetB.set(0.06, 0.055, 1.32), _poleB.set(0.08, -0.85, -0.35), bodyYaw, -0.34);
     applyArmIK(rightArm, rSh, _gripA.set(0.0, STONE.bodyHeight + 0.095, 0.08 - reach * 0.06), _poleA.set(0.78, 0.16, 0.45));
-    _tmpA.set(-0.56, 0.042, 0.64); _tmpB.set(-0.62, 0.42, 1.58);
+    _tmpA.set(-0.44, 0.042, 0.24); _tmpB.set(-0.52, 0.72, 1.06);
     alignBroomShaft(broom, _tmpA, _tmpB, 0.05);
     _sDir.subVectors(_tmpB, _tmpA).normalize();
-    _gripB.copy(_tmpA).addScaledVector(_sDir, 0.42);
+    _gripB.copy(_tmpA).addScaledVector(_sDir, 0.54);
     applyArmIK(leftArm, lSh, _gripB, _poleB.set(-0.82, 0.38, 0.3));
-    shadow.position.set(-0.18, 0.008, 0.86); shadow.scale.set(1.05, 1.65, 1);
+    shadow.position.set(-0.16, 0.008, 0.74); shadow.scale.set(1.05, 1.55, 1);
   }
 
   function setSkipPose(waveTime = 0) {

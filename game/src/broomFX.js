@@ -135,7 +135,7 @@ export class BroomFXSystem {
     if (this.activeTrail.points.length > 3) this.prevTrail.setPoints(this.activeTrail.points, 0.22);
     this.activeTrail.clear();
   }
-  clearTrails() { this.activeTrail.clear(); this.prevTrail.clear(); }
+  clearTrails() { this.activeTrail.clear(); this.prevTrail.clear(); this.heatDisc.material.opacity = 0; }
   setStaticTrail(points, width = 0.29) { this.activeTrail.setPoints(points, width); this.activeTrail.material.opacity = 0.88; }
 
   spawnFrostBurst(x, z, count = 12, speed = 1.6, lift = 1.2) {
@@ -212,9 +212,10 @@ export class BroomFXSystem {
     if (!prediction || prediction.points.length < 2) { this.hideAimPreview(); return; }
     const pts = prediction.points;
     this.aimBeadMat.color.setHex(teamColorHex);
-    const step = Math.max(1, Math.floor(pts.length / this.aimBeads.length));
+    const n = Math.min(this.aimBeads.length, pts.length - 1);
     let used = 0;
-    for (let i = 1; i < pts.length && used < this.aimBeads.length; i += step) {
+    for (let k = 0; k < n; k++) {
+      const i = n === 1 ? pts.length - 1 : 1 + Math.round((k / (n - 1)) * (pts.length - 2));
       const p = pts[i]; const prev = pts[i - 1];
       const m = this.aimBeads[used++];
       m.position.set(p.x, 0.022, p.z);

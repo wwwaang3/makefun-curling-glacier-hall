@@ -1,6 +1,6 @@
-import { AI_PROFILES, PHYSICS, SHEET, STONE, speedToWeight } from './config.js';
+import { AI_PROFILES, MATCH, PHYSICS, SHEET, STONE, speedToWeight } from './config.js';
 import { computeHouseScores } from './matchState.js';
-import { distanceToButton, isInsideHouse, predictTrajectory } from './physics.js';
+import { distanceToButton, enforcePostShotRules, isInFreeGuardZone, isInsideHouse, predictTrajectory } from './physics.js';
 
 function evaluateBoard(stonesAfter, aiTeam, profile) {
   const oppTeam = aiTeam === 'crimson' ? 'gold' : 'crimson';
@@ -54,14 +54,17 @@ export function planAiShot(stones, aiTeam, matchState, iceWear = null, rng = Mat
   const profile = AI_PROFILES.find((p) => p.id === matchState.aiProfileId) || AI_PROFILES[0];
   const candidates = buildCandidates(stones, aiTeam, matchState);
   const live = computeHouseScores(stones);
+  const fgzIds = new Map(matchState.shotsInEnd < MATCH.freeGuardLimit ? stones.filter((s) => s.active && s.team !== aiTeam && isInFreeGuardZone(s)).map((s) => [s.id, { x: s.x, z: s.z, angle: s.angle }]) : []);
   let best = null;
   let bestScore = -Infinity;
 
   for (const cand of candidates) {
-    const sim = predictTrajectory(stones, cand.aimAngle, cand.speed, cand.turn, cand.sweepPlan, 8, iceWear);
+    const sim = predictTrajectory(stones, cand.aimAngle, cand.speed, cand.turn, cand.sweepPlan, 8, iceWear, 0, aiTeam, false);
+    const fgzHit = fgzIds.size > 0 && enforcePostShotRules(sim.stonesAfter, fgzIds, matchState.shotsInEnd + 1, aiTeam).fgzRestored;
     let score = evaluateBoard(sim.stonesAfter, aiTeam, profile);
+    if (fgzHit) score -= 12;
     if (!sim.activeAtEnd && !sim.hitStoneId) score -= 6.5;
-    if (cand.type === 'TAKEOUT' || cand.type === 'HIT & ROLL') {
+    if (!fgzHit && (cand.type === 'TAKEOUT' || cand.type === 'HIT & ROLL')) {
       score += (live.scoringTeam && live.scoringTeam !== aiTeam ? 1.0 : 0.35) * profile.takeBias;
     } else if (cand.type === 'GUARD') {
       score += profile.guardBias * 0.85;

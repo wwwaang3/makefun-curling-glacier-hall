@@ -4,7 +4,7 @@ import { createStoneState, distanceToButton } from './physics.js';
 
 export const DRILLS = [
   {
-    id: 'freeze', name: 'Button Freeze', goal: 'Draw within 0.42m behind guard',
+    id: 'freeze', name: 'Button Freeze', goal: 'Draw within 0.45m behind guard',
     aim: -0.058, weight: 0.365, turn: 1,
     stones: () => [
       createStoneState('dg1', 'gold', -0.22, -6.15, 0, 0, 1),

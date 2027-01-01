@@ -56,9 +56,9 @@ export function createIceSheetTextures() {
   ctx.fillStyle = '#0f172a'; ctx.fill();
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(15,45,80,0.34)'; ctx.font = '800 18px system-ui,sans-serif'; ctx.fillText('12 FT', cx, cy + SHEET.houseOuterR * pxZ + 28);
-  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '700 15px system-ui,sans-serif'; ctx.fillText('8 FT', cx, cy + SHEET.houseEightR * pxZ + 22);
-  ctx.fillStyle = 'rgba(15,45,80,0.36)'; ctx.fillText('4 FT', cx, cy + SHEET.houseFourR * pxZ + 20);
+  ctx.fillStyle = 'rgba(15,45,80,0.82)'; ctx.font = '800 19px system-ui,sans-serif'; ctx.fillText('12 FT', cx, cy + SHEET.houseOuterR * pxZ + 28);
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '800 16px system-ui,sans-serif'; ctx.fillText('8 FT', cx, cy + SHEET.houseEightR * pxZ + 22);
+  ctx.fillStyle = 'rgba(15,45,80,0.80)'; ctx.fillText('4 FT', cx, cy + SHEET.houseFourR * pxZ + 20);
 
   const hLine = (z, col, lw) => {
     const y = zToY(z, h); ctx.strokeStyle = col; ctx.lineWidth = lw;
@@ -197,14 +197,16 @@ export function createBrushTrailTexture() {
   const { canvas, ctx } = createCanvas(w, h);
   ctx.clearRect(0, 0, w, h);
   const g = ctx.createLinearGradient(0, 0, w, 0);
-  g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(0.18, 'rgba(56,189,248,0.42)');
-  g.addColorStop(0.36, 'rgba(186,230,253,0.72)'); g.addColorStop(0.5, 'rgba(255,255,255,0.88)');
-  g.addColorStop(0.64, 'rgba(186,230,253,0.72)'); g.addColorStop(0.82, 'rgba(56,189,248,0.42)'); g.addColorStop(1, 'rgba(56,189,248,0)');
+  g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(0.18, 'rgba(56,189,248,0.22)');
+  g.addColorStop(0.36, 'rgba(186,230,253,0.46)'); g.addColorStop(0.5, 'rgba(255,255,255,0.68)');
+  g.addColorStop(0.64, 'rgba(186,230,253,0.46)'); g.addColorStop(0.82, 'rgba(56,189,248,0.22)'); g.addColorStop(1, 'rgba(56,189,248,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  ctx.lineWidth = 6;
-  for (let y = -32; y < h + 64; y += 26) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.beginPath(); ctx.moveTo(28, y); ctx.lineTo(w - 28, y + 18); ctx.stroke();
-    ctx.strokeStyle = 'rgba(14,165,233,0.48)'; ctx.beginPath(); ctx.moveTo(w - 28, y + 8); ctx.lineTo(28, y + 26); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.20)'; ctx.fillRect(w * 0.31, 0, 7, h); ctx.fillRect(w * 0.66, 0, 7, h);
+  ctx.lineWidth = 2; ctx.lineCap = 'round';
+  for (let y = -28; y < h + 40; y += 18) {
+    const j = (hash2(y, 4.3) - 0.5) * 14;
+    ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.beginPath(); ctx.moveTo(30 + j, y); ctx.lineTo(w - 30 - j, y + 14); ctx.stroke();
+    ctx.strokeStyle = 'rgba(125,211,252,0.22)'; ctx.beginPath(); ctx.moveTo(w - 34 + j, y + 7); ctx.lineTo(34 - j, y + 21); ctx.stroke();
   }
   const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.RepeatWrapping;

@@ -12,7 +12,7 @@ export function buildIceSheet(scene) {
     new THREE.MeshPhysicalMaterial({
       map: textures.albedo, bumpMap: textures.bump, bumpScale: 0.009,
       roughnessMap: textures.roughness, roughness: 0.21, metalness: 0.05,
-      clearcoat: 0.45, clearcoatRoughness: 0.16,
+      clearcoat: 0.45, clearcoatRoughness: 0.24,
     })
   );
   iceMesh.rotation.x = -Math.PI / 2; iceMesh.receiveShadow = true;

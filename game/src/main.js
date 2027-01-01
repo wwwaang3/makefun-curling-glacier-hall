@@ -123,7 +123,7 @@ function updateActiveCurlers(tracked) {
 
 function createPreviewStoneIfNeeded() {
   const existing = stones.find((s) => s.id === '__hack__');
-  if (isHumanTurn()) {
+  if (isHumanTurn() || match.phase === 'ai_thinking') {
     const team = match.currentTeam;
     if (!existing || existing.team !== team) {
       stones = stones.filter((s) => s.id !== '__hack__');
@@ -210,7 +210,8 @@ function startDrill(id) {
   if (!drill) return;
   lockedCamera = false; staticSweepVisual = false; staticSteer = 0;
   broomFX.clearMeasurementLines(); broomFX.clearTrails(); iceWear.reset();
-  match.reset(1); match.drillId = drill.id; match.drillResult = null;
+  const prevEnds = match.configuredEnds;
+  match.reset(1); match.configuredEnds = prevEnds; match.drillId = drill.id; match.drillResult = null;
   setStones(drill.stones());
   aimAngle = drill.aim; weight = drill.weight; turn = drill.turn;
   cameraRig.setMode('delivery');
@@ -326,6 +327,7 @@ function tick(now) {
   const snap = match.getSnapshot(stones.filter((s) => s.id !== '__hack__'));
   arena.updateScoreboard(snap);
   hud.update(snap, {
+    activeTeam: tracked?.team ?? match.currentTeam,
     aimAngle, weight, turn, sliding: match.phase === 'sliding', sweeping: sw.active, steer: sw.steer,
     sweepHeat: tracked?.sweepHeat ?? 0, shotSpeed: curSpeed, weightPresetLabel: currentWeightPresetLabel(),
     cameraMode: cameraRig.mode, muted: audio.muted, groovePct: Math.round((lastPreview?.maxWear ?? 0) * 100), toastText,

@@ -97,10 +97,10 @@ export class BroadcastHUD {
     }
   }
 
-  renderTeamRow(teamId, snap) {
+  renderTeamRow(teamId, snap, activeTeamId = snap.currentTeam) {
     const team = MATCH.teams[teamId];
     const hasHammer = snap.hammer === teamId;
-    const isTurn = snap.currentTeam === teamId && (snap.phase === 'aim' || snap.phase === 'sliding' || snap.phase === 'ai_thinking');
+    const isTurn = activeTeamId === teamId && (snap.phase === 'aim' || snap.phase === 'sliding' || snap.phase === 'ai_thinking');
     const left = snap.stonesLeft[teamId];
     const showEnds = Math.min(snap.maxEnds, 8);
     let cells = '';
@@ -129,23 +129,27 @@ export class BroadcastHUD {
   }
 
   update(snap, ui) {
+    const activeTeamId = snap.phase === 'sliding' && ui.activeTeam ? ui.activeTeam : snap.currentTeam;
     const endCols = Math.min(snap.maxEnds, 8);
     const hdr = Array.from({ length: endCols }, (_, i) => `<span>E${i + 1}</span>`).join('');
-    this.els.board.innerHTML = `<div class="sb-head"><span class="sb-title">${snap.drillId ? 'PRACTICE DRILL' : 'GLACIER HALL'}</span><div class="sb-end-cols">${hdr}</div><span class="sb-total-lbl">TOT</span></div>${this.renderTeamRow('crimson', snap)}${this.renderTeamRow('gold', snap)}`;
+    const bh = `<div class="sb-head"><span class="sb-title">${snap.drillId ? 'PRACTICE DRILL' : 'GLACIER HALL'}</span><div class="sb-end-cols">${hdr}</div><span class="sb-total-lbl">TOT</span></div>${this.renderTeamRow('crimson', snap, activeTeamId)}${this.renderTeamRow('gold', snap, activeTeamId)}`;
+    if (bh !== this._bh) this.els.board.innerHTML = this._bh = bh;
 
     this.els.endBadge.textContent = snap.drillId ? 'DRILL' : `END ${snap.end} / ${snap.maxEnds}`;
     this.els.fgzBadge.classList.toggle('hidden', !snap.fgzActive || snap.phase === 'end_over' || snap.phase === 'match_over');
 
-    const turnTeam = MATCH.teams[snap.currentTeam];
+    const turnTeam = MATCH.teams[activeTeamId];
     const phaseLabel =
       snap.phase === 'sliding' ? 'IN PLAY'
         : snap.phase === 'ai_thinking' ? 'AI SKIP'
           : snap.phase === 'end_over' ? (snap.drillId ? 'RESULT' : 'END COMPLETE')
             : snap.phase === 'match_over' ? 'FINAL'
-              : snap.currentTeam === 'crimson' ? 'YOUR THROW'
+              : activeTeamId === 'crimson' ? 'YOUR THROW'
                 : snap.opponentMode === '2p' ? 'P2 THROW' : 'AI THROW';
-    this.els.turnBadge.innerHTML = `<span class="turn-dot" style="background:${turnTeam.primary}"></span>${turnTeam.name} · ${phaseLabel}`;
+    const th = `<span class="turn-dot" style="background:${turnTeam.primary}"></span>${turnTeam.name} · ${phaseLabel}`;
+    if (th !== this._th) this.els.turnBadge.innerHTML = this._th = th;
 
+    const grv = ui.groovePct > 10 ? ` · GROOVE ${ui.groovePct}%` : '';
     if (ui.sliding) {
       const pct = Math.round((ui.sweepHeat ?? 0) * 100);
       const steerTxt = ui.steer < -0.2 ? 'LEFT STEER' : ui.steer > 0.2 ? 'RIGHT STEER' : 'SWEEPING';
@@ -163,11 +167,10 @@ export class BroadcastHUD {
       this.els.telemetry.classList.remove('telemetry-hot');
     } else if (snap.liveHouse.scoringTeam) {
       const t = MATCH.teams[snap.liveHouse.scoringTeam];
-      const grv = ui.groovePct > 10 ? ` · GROOVE ${ui.groovePct}%` : '';
       this.els.telemetry.textContent = `HOLDING ${t.name} +${snap.liveHouse.points} · PIN ${(snap.liveHouse.ordered[0]?.distance ?? 0).toFixed(2)}m${grv}`;
       this.els.telemetry.classList.remove('telemetry-hot');
     } else {
-      this.els.telemetry.textContent = `OPEN HOUSE · ${ui.weightPresetLabel}`;
+      this.els.telemetry.textContent = `OPEN HOUSE · ${ui.weightPresetLabel}${grv}`;
       this.els.telemetry.classList.remove('telemetry-hot');
     }
 
